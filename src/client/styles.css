@@ -1732,3 +1732,36 @@ input:focus-visible {
   align-items: center;
   justify-content: center;
 }
+
+.star-badge-flair {
+  margin-top: 4px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.star-badge-flair b {
+  color: var(--ink);
+  font-weight: 600;
+}
+.flair-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--bg);
+}
+.flair-row p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.4;
+}
+.flair-row .muted {
+  font-size: 12.5px;
+}
+.flair-row .btn {
+  height: 40px;
+  padding: 0 16px;
+  font-size: 14px;
+  flex: none;
+}

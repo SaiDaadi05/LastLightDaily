@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { communityEnabled, fetchBoards, type CommunityBoard } from '../community/api';
+import type { FlairResponse } from '../../shared/api';
+import { communityEnabled, fetchBoards, fetchFlair, setFlairEnabled, type CommunityBoard } from '../community/api';
 import { THEMES, type ThemeName } from '../game/themes';
 import { CloseIcon } from './Icons';
 
@@ -28,9 +29,20 @@ export function MenuSheet({
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [onClose]);
+  const [flair, setFlair] = useState<FlairResponse | null>(null);
+  const [flairBusy, setFlairBusy] = useState(false);
   useEffect(() => {
-    if (communityEnabled) void fetchBoards().then((r) => setCommunity(r?.boards ?? []));
+    if (!communityEnabled) return;
+    void fetchBoards().then((r) => setCommunity(r?.boards ?? []));
+    void fetchFlair().then(setFlair);
   }, []);
+  const toggleFlair = async () => {
+    if (!flair || flairBusy) return;
+    setFlairBusy(true);
+    const r = await setFlairEnabled(!flair.enabled);
+    if (r) setFlair(r);
+    setFlairBusy(false);
+  };
 
   return (
     <div className="scrim" onClick={onClose}>
@@ -73,6 +85,20 @@ export function MenuSheet({
                 </span>
               </button>
             ))}
+          </div>
+        )}
+        {flair && (
+          <div className="menu-section">
+            <p className="eyebrow">Your flair</p>
+            <div className="flair-row">
+              <div>
+                <p>{flair.enabled ? (flair.text ?? 'Solve a sky to get your flair.') : 'Off'}</p>
+                <p className="muted">Shown next to your name in r/{flair.subreddit}: your streak and the rare stars you’ve found.</p>
+              </div>
+              <button className="btn btn-secondary" disabled={flairBusy} onClick={() => void toggleFlair()} aria-pressed={flair.enabled}>
+                {flair.enabled ? 'Turn off' : 'Turn on'}
+              </button>
+            </div>
           </div>
         )}
         <div className="menu-section">

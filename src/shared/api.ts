@@ -48,7 +48,12 @@ export type CommunityStats = {
 export type SolveResponse = CommunityStats & {
   /** Your nights-in-a-row streak after this solve. */
   streak: number;
+  /** Your flair in the subreddit, and whether this solve changed it (null when turned off). */
+  flair: string | null;
+  flairChanged: boolean;
 };
+
+export type FlairResponse = { text: string | null; enabled: boolean; subreddit: string };
 
 export type CommunityPrint = {
   id: string;

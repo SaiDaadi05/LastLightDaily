@@ -18,6 +18,7 @@ export function SharedSky({
   mine,
   server,
   isTonight,
+  flair,
   onReplay,
   onName,
 }: {
@@ -25,6 +26,8 @@ export function SharedSky({
   mine: readonly Triangle[] | null;
   server: CommunityStats | null;
   isTonight: boolean;
+  /** Your flair in the subreddit, when it's on. */
+  flair?: string | null | undefined;
   onReplay: () => void;
   onName: () => void;
 }) {
@@ -108,6 +111,11 @@ export function SharedSky({
             {players ? `${me.share}% of players kept star ${starName(me.dot)}.` : `${me.share}% of all solutions end on star ${starName(me.dot)}.`}{' '}
             {STAR_LABEL[me.kind].line}
           </span>
+          {flair && (
+            <span className="star-badge-flair">
+              Your flair: <b>{flair}</b>
+            </span>
+          )}
         </div>
       )}
 

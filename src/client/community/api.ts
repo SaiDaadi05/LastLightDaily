@@ -10,6 +10,7 @@ import type {
   CommunityPrint,
   CommunityStats,
   ErrorResponse,
+  FlairResponse,
   InitResponse,
   SolveResponse,
   SplashResponse,
@@ -55,3 +56,5 @@ export const submitBoard = (code: string, name: string) => call<CommunityBoard>(
 export const fetchBoards = () => call<{ boards: CommunityBoard[] }>('/boards');
 export const postComment = (board: string, route: readonly Triangle[], undos: number, as: 'user' | 'app') =>
   call<CommentResponse>('/comment', { board, route, undos, as });
+export const fetchFlair = () => call<FlairResponse>('/flair');
+export const setFlairEnabled = (enabled: boolean) => call<FlairResponse>('/flair', { enabled });
