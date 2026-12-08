@@ -127,6 +127,14 @@ export async function recordSolve(board: string, routeIn: unknown, userId: strin
   return getStats(board);
 }
 
+/** The star a valid route ends on. */
+export function finalOf(board: string, routeIn: unknown): number {
+  const pts = pointsFor(board);
+  if (!pts) throw new HttpError(404, 'unknown board');
+  const used = new Set(checkRoute(pts, routeIn).flat());
+  return pts.findIndex((_, i) => !used.has(i));
+}
+
 export async function litCount(board: string): Promise<number> {
   return Number((await redis.hGet(`stats:${board}`, 'total')) ?? 0);
 }

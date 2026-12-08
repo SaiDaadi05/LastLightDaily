@@ -12,8 +12,8 @@ import { PosterSheet } from './components/PosterSheet';
 import { Print } from './components/Print';
 import { Progress } from './components/Progress';
 import { SharedSky } from './components/SharedSky';
-import { navigateTo } from '@devvit/web/client';
-import type { InitResponse } from '../shared/api';
+import { navigateTo, showToast } from '@devvit/web/client';
+import type { InitResponse, SolveResponse } from '../shared/api';
 import { communityEnabled } from './community/api';
 import { buildSky, STAR_LABEL } from './community/sky';
 import { useBoardStats } from './community/useStats';
@@ -55,6 +55,12 @@ export function App({ init }: { init: InitResponse | null }) {
   const theme = THEMES[themeName];
   const [now, setNow] = useState(() => Date.now());
   const [streakNow, setStreakNow] = useState(init?.streak ?? 0);
+  const [flair, setFlair] = useState<string | null>(null);
+  const onSolved = (r: SolveResponse) => {
+    setStreakNow(r.streak);
+    setFlair(r.flair);
+    if (r.flairChanged && r.flair) showToast(`Your new flair: ${r.flair}`);
+  };
   useEffect(() => {
     const t = window.setInterval(() => setNow(Date.now()), 30_000);
     return () => window.clearInterval(t);
@@ -89,7 +95,7 @@ export function App({ init }: { init: InitResponse | null }) {
   const isTonight = onPostSky && postNight === tonight;
   const night = onPostSky ? postNight : puzzle.custom ? null : nightForBoardIndex(state.puzzleIndex, tonight);
   const mine = state.done && byYou ? moves : null;
-  const stats = useBoardStats(puzzle.number, mine, setStreakNow);
+  const stats = useBoardStats(puzzle.number, mine, onSolved);
   const sky = useMemo(() => (state.done ? buildSky(puzzle, mine, stats) : null), [state.done, puzzle, mine, stats]);
   const skyName = puzzle.custom ? puzzleLabel(puzzle) : `Sky ${Number(puzzle.number)}`;
 
@@ -271,6 +277,7 @@ export function App({ init }: { init: InitResponse | null }) {
                   mine={mine}
                   server={stats}
                   isTonight={isTonight}
+                  flair={flair}
                   onReplay={game.restart}
                   onName={() => setSheet('gallery')}
                 />

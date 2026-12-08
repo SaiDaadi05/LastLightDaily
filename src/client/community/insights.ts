@@ -23,7 +23,8 @@ export type Insights = {
 };
 
 /** Server numbers are used once at least this many players have solved the board. */
-export const MIN_PLAYERS = 5;
+export { MIN_PLAYERS } from '../../shared/game/stars';
+import { MIN_PLAYERS } from '../../shared/game/stars';
 
 const triKey = (t: readonly number[]) => [...t].sort((a, b) => a - b).join('-');
 const parseTri = (k: string) => k.split('-').map(Number) as unknown as Triangle;

@@ -2,14 +2,15 @@ import { analyzeBoard } from '../../shared/game/analysis';
 import { finalDot, type Triangle } from '../../shared/game/geometry';
 import type { Puzzle } from '../../shared/game/puzzles';
 import type { CommunityStats } from './api';
-import { MIN_PLAYERS } from './insights';
+import { MIN_PLAYERS, starKind, type StarKind } from '../../shared/game/stars';
+
+export { starKind, type StarKind };
 
 /*
  * Tonight's shared sky: where everyone's last star ended, how much of the sky
  * the community has lit, and what kind of star you kept.
  */
 
-export type StarKind = 'brightest' | 'bright' | 'rare' | 'lonely';
 
 export type Sky = {
   /** 'players' once enough people have solved; until then, every solution counted once. */
@@ -37,12 +38,6 @@ export function solutionsOf(p: Puzzle): Triangle[][] {
   return s;
 }
 
-export function starKind(share: number, rank: number, count: number): StarKind {
-  if (rank === 0 && count > 1) return 'brightest';
-  if (share <= 10 || rank === count - 1) return 'lonely';
-  if (share <= 25) return 'rare';
-  return 'bright';
-}
 
 export const STAR_LABEL: Record<StarKind, { title: string; line: string }> = {
   brightest: { title: 'Brightest star', line: 'You kept the star most people kept.' },

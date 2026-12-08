@@ -72,6 +72,7 @@ vi.mock('@devvit/web/server', () => ({
 }));
 
 const c = await import('./community');
+const f = await import('./flair');
 
 const board = PUZZLES[11]!;
 const [routeA, routeB, routeC] = board.routes;
@@ -137,5 +138,49 @@ describe('community storage', () => {
     const b = await c.submitBoard(code, 'Again', 't2_bob', 'bob');
     expect(b.id).toBe(a.id);
     expect((await c.listBoards()).map((x) => x.author)).toEqual(['alice']);
+  });
+
+  it('flair text: streak first, then lonely or rare stars, never over 64 characters', () => {
+    expect(f.flairText(0, { lonely: 0, rare: 0 })).toBe('✦ Stargazer');
+    expect(f.flairText(1, { lonely: 0, rare: 2 })).toBe('✦ 2 rare stars');
+    expect(f.flairText(4, { lonely: 1, rare: 3 })).toBe('🔥 4-night streak · ✦ 1 lonely star');
+    expect(f.flairText(120, { lonely: 37, rare: 0 })).toBe('🔥 120-night streak · ✦ 37 lonely stars');
+    expect(f.flairText(99999, { lonely: 99999, rare: 0 }).length).toBeLessThanOrEqual(64);
+  });
+
+  it('star tally keeps only the rarest star per sky per player', async () => {
+    await f.recordStar(board.number, 't2_alice', 'rare');
+    await f.recordStar(board.number, 't2_alice', 'bright'); // not rarer: ignored
+    expect(await f.badgesOf('t2_alice')).toEqual({ lonely: 0, rare: 1 });
+    await f.recordStar(board.number, 't2_alice', 'lonely'); // upgrade
+    expect(await f.badgesOf('t2_alice')).toEqual({ lonely: 1, rare: 0 });
+    await f.recordStar(PUZZLES[3]!.number, 't2_alice', 'rare');
+    expect(await f.badgesOf('t2_alice')).toEqual({ lonely: 1, rare: 1 });
+  });
+
+  it('flair only counts as changed when the text changes, and can be turned off', async () => {
+    let n = await f.nextFlair('t2_bob', 0);
+    expect(n).toEqual({ text: '✦ Stargazer', changed: true, off: false });
+    await f.rememberFlair('t2_bob', n.text);
+    expect((await f.nextFlair('t2_bob', 0)).changed).toBe(false);
+    expect((await f.nextFlair('t2_bob', 2)).text).toBe('🔥 2-night streak');
+    await f.setFlairOff('t2_bob', true);
+    expect((await f.nextFlair('t2_bob', 2)).off).toBe(true);
+    await f.setFlairOff('t2_bob', false);
+    n = await f.nextFlair('t2_bob', 2);
+    expect(n.off).toBe(false);
+  });
+
+  it('star kind: by solutions until 5 players, then by players', async () => {
+    const st = await c.getStats(board.number);
+    const fin = c.finalOf(board.number, routeA);
+    const bySolutions = f.kindOf(board.number, fin, st);
+    expect(['brightest', 'bright', 'rare', 'lonely']).toContain(bySolutions);
+    // Six players all keep the same star: it's the brightest.
+    for (let k = 0; k < 6; k++) await c.recordSolve(board.number, routeA, `t2_p${k}`);
+    expect(f.kindOf(board.number, fin, await c.getStats(board.number))).toBe('brightest');
+    // A star nobody kept is lonely.
+    const other = c.finalOf(board.number, routeB);
+    expect(f.kindOf(board.number, other, await c.getStats(board.number))).toBe('lonely');
   });
 });

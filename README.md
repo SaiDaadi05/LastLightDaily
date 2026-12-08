@@ -26,6 +26,8 @@ is, and which stars nobody has found yet.
   recap.
 - **Comment my result:** posts a spoiler-free result as a comment from your own account, after Reddit asks you to
   allow it. The comment says how you did, never where your triangles went.
+- **Streak and star flair** next to your username in the subreddit, like *🔥 4-night streak · ✦ 2 lonely stars*. It
+  updates after each solve and can be turned off in the menu.
 - **Last night's recap**, a **nights-in-a-row streak**, all earlier skies to replay, and a **sky maker** for sharing
   skies of your own (checked by the solver before they're accepted).
 
@@ -34,8 +36,8 @@ is, and which stars nobody has found yet.
 - Installing the app posts tonight's sky. After that a new sky is posted automatically every night at 00:01 UTC.
 - Subreddit menu → **Post tonight's sky** posts it by hand (or opens it if it's already up).
 - The app stores only game data in the subreddit's Redis: solve counts, which players have solved a sky (so each
-  counts once), streaks, constellation names and votes, and shared skies. It posts comments only when a player taps
-  *Comment my result* and allows it.
+  counts once), streaks, star tallies for flair, constellation names and votes, and shared skies. It posts comments only when a player taps
+  *Comment my result*, and sets user flair only for players who solve a sky (they can turn it off).
 
 ## Fair play
 

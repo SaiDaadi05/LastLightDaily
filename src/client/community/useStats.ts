@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { solutionKey } from '../../shared/game/analysis';
 import type { Triangle } from '../../shared/game/geometry';
+import type { SolveResponse } from '../../shared/api';
 import { communityEnabled, fetchStats, recordSolve, type CommunityStats } from './api';
 
 /**
@@ -11,15 +12,15 @@ import { communityEnabled, fetchStats, recordSolve, type CommunityStats } from '
 export function useBoardStats(
   board: string,
   mine: readonly Triangle[] | null,
-  onStreak?: (streak: number) => void
+  onSolved?: (result: SolveResponse) => void
 ): CommunityStats | null {
   const [loaded, setLoaded] = useState<{ board: string; stats: CommunityStats } | null>(null);
   const mineKey = mine ? solutionKey(mine) : '';
   const mineRef = useRef(mine);
-  const streakRef = useRef(onStreak);
+  const solvedRef = useRef(onSolved);
   useEffect(() => {
     mineRef.current = mine;
-    streakRef.current = onStreak;
+    solvedRef.current = onSolved;
   });
 
   useEffect(() => {
@@ -41,7 +42,7 @@ export function useBoardStats(
     void recordSolve(board, m).then((s) => {
       if (!live || !s) return;
       setLoaded({ board, stats: s });
-      streakRef.current?.(s.streak);
+      solvedRef.current?.(s);
     });
     return () => {
       live = false;

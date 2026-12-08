@@ -6,6 +6,7 @@ import type {
   CommunityPrint,
   CommunityStats,
   ErrorResponse,
+  FlairResponse,
   InitResponse,
   SolveResponse,
   SplashResponse,
@@ -15,6 +16,7 @@ import { boardIndexForNight, nightNumber } from '../../shared/game/daily';
 import { finalDot } from '../../shared/game/geometry';
 import { PUZZLES } from '../../shared/game/puzzles';
 import {
+  finalOf,
   getStats,
   hasSolved,
   HttpError,
@@ -31,6 +33,7 @@ import {
   topName,
 } from '../core/community';
 import { postNight } from '../core/post';
+import { flairOff, kindOf, lastFlair, nextFlair, recordStar, rememberFlair, setFlairOff } from '../core/flair';
 
 export const api = new Hono();
 
@@ -158,7 +161,80 @@ api.post(
     const night = thisNight();
     const tonight = nightNumber();
     if (night === tonight && PUZZLES[boardIndexForNight(night)]?.number === board) await recordNight(user, night);
-    return { ...stats, streak: await streakFor(user, tonight) };
+    const streak = await streakFor(user, tonight);
+    const flair = await updateFlair(user, board, b.route, stats, streak);
+    return { ...stats, streak, flair: flair.text, flairChanged: flair.changed };
+  })
+);
+
+/**
+ * Count the star toward the player's tally and update their flair on Reddit if
+ * it changed. A flair problem never fails the solve.
+ */
+async function updateFlair(
+  user: string,
+  board: string,
+  route: unknown,
+  stats: CommunityStats,
+  streak: number
+): Promise<{ text: string | null; changed: boolean }> {
+  try {
+    await recordStar(board, user, kindOf(board, finalOf(board, route), stats));
+    const next = await nextFlair(user, streak);
+    if (next.off) return { text: null, changed: false };
+    if (!next.changed) return { text: next.text, changed: false };
+    const username = await reddit.getCurrentUsername();
+    if (!username) return { text: next.text, changed: false };
+    await reddit.setUserFlair({
+      subredditName: context.subredditName,
+      username,
+      text: next.text,
+      backgroundColor: '#2B1F55',
+      textColor: 'light',
+    });
+    await rememberFlair(user, next.text);
+    return { text: next.text, changed: true };
+  } catch (e) {
+    console.error('flair update failed', e);
+    return { text: null, changed: false };
+  }
+}
+
+/** Your flair, and whether it's on. */
+api.get(
+  '/flair',
+  handle(async (): Promise<FlairResponse> => {
+    const user = requireUser();
+    const [off, text] = await Promise.all([flairOff(user), lastFlair(user)]);
+    return { text: off ? null : text, enabled: !off, subreddit: context.subredditName };
+  })
+);
+
+/** Turn your flair off (removes it) or back on (sets it again). */
+api.post(
+  '/flair',
+  handle(async (c): Promise<FlairResponse> => {
+    const user = requireUser();
+    const b = await body(c);
+    const enabled = b.enabled === true;
+    const username = await reddit.getCurrentUsername();
+    await setFlairOff(user, !enabled);
+    if (!username) return { text: null, enabled, subreddit: context.subredditName };
+    if (!enabled) {
+      await reddit.removeUserFlair(context.subredditName, username);
+      await rememberFlair(user, null);
+      return { text: null, enabled, subreddit: context.subredditName };
+    }
+    const next = await nextFlair(user, await streakFor(user, nightNumber()));
+    await reddit.setUserFlair({
+      subredditName: context.subredditName,
+      username,
+      text: next.text,
+      backgroundColor: '#2B1F55',
+      textColor: 'light',
+    });
+    await rememberFlair(user, next.text);
+    return { text: next.text, enabled, subreddit: context.subredditName };
   })
 );
 
