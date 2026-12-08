@@ -5,7 +5,7 @@
 import { PUZZLES } from './puzzles';
 
 /** Night 1 is this UTC date. */
-export const LAUNCH = Date.UTC(2026, 10, 27); // 27 Nov 2026
+export const LAUNCH = Date.UTC(2026, 11, 8); // 8 Dec 2026: Night 1 on r/LastLightDaily
 const DAY = 86_400_000;
 
 /** The night number for a moment in time (1, 2, 3, …). */

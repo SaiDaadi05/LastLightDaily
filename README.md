@@ -4,7 +4,7 @@ A daily star puzzle that a whole subreddit plays together.
 
 > **Circle exactly one star with a triangle. Its three corners fade. Keep one star shining.**
 
-Every night at 00:00 UTC the app posts a new sky of 13 stars, the same for everyone. Tap three stars to draw a
+Every night at 00:00 UTC (Night 1 was 8 December 2026) the app posts a new sky of 13 stars, the same for everyone. Tap three stars to draw a
 triangle. If exactly one other star is inside, the three corners fade out and the star inside keeps shining. Do that
 four times (13 → 10 → 7 → 4 → 1). Some legal moves lead to dead ends, so Undo is part of the game.
 
