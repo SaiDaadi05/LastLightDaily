@@ -26,6 +26,9 @@ is, and which stars nobody has found yet.
   recap.
 - **Comment my result:** posts a spoiler-free result as a comment from your own account, after Reddit asks you to
   allow it. The comment says how you did, never where your triangles went.
+- **1v1 Duel:** race another player live on a brand-new sky; the first to keep one star shining wins. Tap *Find an
+  opponent* to be matched with whoever else is looking, or get a 4-letter code to challenge a friend. Both players see
+  each other's progress as it happens, the server keeps the clock, and wins and losses are recorded.
 - **Streak and star flair** next to your username in the subreddit, like *🔥 4-night streak · ✦ 2 lonely stars*. It
   updates after each solve and can be turned off in the menu.
 - **Last night's recap**, a **nights-in-a-row streak**, all earlier skies to replay, and a **sky maker** for sharing
@@ -58,7 +61,8 @@ npm run deploy       # upload a new version
 ```
 src/
   client/            the post: splash.tsx (feed preview), game.tsx + App.tsx (the game), components/, community/
-  server/            Hono server: routes/api.ts (game API), core/community.ts (Redis storage), core/post.ts
+  server/            Hono server: routes/api.ts (game API), routes/duel.ts + core/duel.ts (live
+                     1v1 duels), core/community.ts (Redis storage), core/post.ts
                      (nightly posts), routes/scheduler.ts (the nightly job), menu.ts, triggers.ts
   shared/            game rules (geometry.ts), solver (analysis.ts), the 100 verified skies (boards.json),
                      the nightly schedule (daily.ts), API types (api.ts)

@@ -60,7 +60,8 @@ export function checkRoute(points: readonly Point[], route: unknown): Triangle[]
     if (!isIndex(a, points.length) || !isIndex(b, points.length) || !isIndex(c, points.length))
       throw new HttpError(400, 'bad triangle');
     const tri: Triangle = [a, b, c];
-    if (!judge(points, tri, alive).ok) throw new HttpError(400, 'route breaks the rules');
+    if (new Set(tri).size !== 3 || !alive[a] || !alive[b] || !alive[c] || !judge(points, tri, alive).ok)
+      throw new HttpError(400, 'route breaks the rules');
     for (const i of tri) alive[i] = false;
     out.push(tri);
   }

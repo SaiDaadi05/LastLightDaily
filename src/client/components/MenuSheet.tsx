@@ -9,6 +9,7 @@ export function MenuSheet({
   onTheme,
   onBoards,
   onTonight,
+  onDuel,
   onEditor,
   onGallery,
   onPlayCode,
@@ -18,6 +19,7 @@ export function MenuSheet({
   onTheme: (t: ThemeName) => void;
   onBoards: () => void;
   onTonight: () => void;
+  onDuel: () => void;
   onEditor: () => void;
   onGallery: () => void;
   onPlayCode: (code: string, name: string) => void;
@@ -59,6 +61,10 @@ export function MenuSheet({
             <b>Tonight’s sky</b>
             <span>The sky everyone is playing today</span>
           </button>
+          <button onClick={onDuel}>
+            <b>1v1 Duel</b>
+            <span>Race someone live on a brand-new sky</span>
+          </button>
           <button onClick={onBoards}>
             <b>Every sky</b>
             <span>All 100 skies and your progress</span>
@@ -69,7 +75,7 @@ export function MenuSheet({
           </button>
           <button onClick={onEditor}>
             <b>Make a sky</b>
-            <span>Place 13 stars, check it, share a link</span>
+            <span>Place 13 stars, check it, share it here</span>
           </button>
         </nav>
         {communityEnabled && (
