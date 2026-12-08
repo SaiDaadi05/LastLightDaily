@@ -80,3 +80,31 @@ export type CommunityBoard = {
 export type CommentResponse = { ok: true; url: string };
 
 export type ErrorResponse = { error: string; login?: boolean };
+
+/** Matchmaking: keep polling with your ticket until it says matched. */
+export type DuelTicket =
+  | { status: 'waiting'; ticket: string; code?: string }
+  | { status: 'matched'; ticket: string; duelId: string };
+
+export type DuelSide = {
+  name: string;
+  /** Triangles made so far (0–4); goes down on undo. */
+  moves: number;
+  /** Milliseconds from the start to the last triangle, once finished. */
+  finishMs: number | null;
+  left: boolean;
+};
+
+/** A live 1v1 as one player sees it. Times come from the server's clock. */
+export type DuelState = {
+  id: string;
+  points: Point[];
+  startAt: number;
+  now: number;
+  status: 'countdown' | 'live' | 'done';
+  you: DuelSide;
+  them: DuelSide;
+  result: 'win' | 'loss' | 'draw' | null;
+  reason: 'finished' | 'forfeit' | 'timeout' | null;
+  record: { wins: number; losses: number };
+};

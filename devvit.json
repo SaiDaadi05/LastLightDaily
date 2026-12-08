@@ -46,7 +46,8 @@
       "asUser": [
         "SUBMIT_COMMENT"
       ]
-    }
+    },
+    "realtime": true
   },
   "scheduler": {
     "tasks": {

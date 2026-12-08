@@ -9,6 +9,8 @@ import type {
   CommunityBoard,
   CommunityPrint,
   CommunityStats,
+  DuelState,
+  DuelTicket,
   ErrorResponse,
   FlairResponse,
   InitResponse,
@@ -58,3 +60,14 @@ export const postComment = (board: string, route: readonly Triangle[], undos: nu
   call<CommentResponse>('/comment', { board, route, undos, as });
 export const fetchFlair = () => call<FlairResponse>('/flair');
 export const setFlairEnabled = (enabled: boolean) => call<FlairResponse>('/flair', { enabled });
+
+// ---- live 1v1 duels ----
+export const fetchDuelRecord = () => call<{ wins: number; losses: number }>('/duel/record');
+export const queueDuel = (ticket: string | null) => call<DuelTicket>('/duel/queue', { ticket });
+export const leaveDuelQueue = (ticket: string) => call<{ ok: true }>('/duel/queue/leave', { ticket });
+export const createDuelRoom = () => call<DuelTicket>('/duel/room', {});
+export const joinDuelRoom = (code: string) => call<DuelTicket>('/duel/room/join', { code });
+export const pollDuelRoom = (ticket: string) => call<DuelTicket>('/duel/room/status', { ticket });
+export const fetchDuel = (id: string) => call<DuelState>(`/duel/${encodeURIComponent(id)}`);
+export const duelMove = (id: string, route: readonly Triangle[]) => call<DuelState>(`/duel/${encodeURIComponent(id)}/move`, { route });
+export const leaveDuel = (id: string) => call<DuelState>(`/duel/${encodeURIComponent(id)}/leave`, {});

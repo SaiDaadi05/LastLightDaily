@@ -6,6 +6,7 @@ import { Editor } from './components/Editor';
 import { GallerySheet } from './components/GallerySheet';
 import { AlertIcon, Logo, MenuIcon, PlayIcon, QuestionIcon, RestartIcon, UndoIcon } from './components/Icons';
 import { InsightsPanel } from './components/InsightsPanel';
+import { Duel } from './components/Duel';
 import { LastNight } from './components/LastNight';
 import { MenuSheet } from './components/MenuSheet';
 import { PosterSheet } from './components/PosterSheet';
@@ -50,7 +51,7 @@ export function App({ init }: { init: InitResponse | null }) {
   const { state, puzzle, noMoves, deadEnd, solved } = game;
   const [themeName, setThemeName] = useState<ThemeName>(initialTheme);
   const [sheet, setSheet] = useState<Sheet>(null);
-  const [view, setView] = useState<'play' | 'editor'>('play');
+  const [view, setView] = useState<'play' | 'editor' | 'duel'>('play');
   const [edited, setEdited] = useState<{ key: string; value: string } | null>(null);
   const theme = THEMES[themeName];
   const [now, setNow] = useState(() => Date.now());
@@ -179,7 +180,9 @@ export function App({ init }: { init: InitResponse | null }) {
           </div>
         )}
 
-        {view === 'editor' ? (
+        {view === 'duel' ? (
+          <Duel night={!!theme.night} onExit={() => setView('play')} />
+        ) : view === 'editor' ? (
           <Editor onPlay={openPuzzle} onExit={() => setView('play')} />
         ) : (
           <>
@@ -267,6 +270,9 @@ export function App({ init }: { init: InitResponse | null }) {
                   <PlayIcon />
                   Watch example
                 </button>
+                <button className="text-btn duel-link" onClick={() => setView('duel')}>
+                  ⚔ 1v1 duel
+                </button>
               </div>
             )}
 
@@ -342,6 +348,9 @@ export function App({ init }: { init: InitResponse | null }) {
                   <button className="text-btn" onClick={() => setSheet('gallery')}>
                     Constellations
                   </button>
+                  <button className="text-btn" onClick={() => setView('duel')}>
+                    ⚔ 1v1 duel
+                  </button>
                   {!byYou ? (
                     <button className="text-btn" onClick={game.restart}>
                       Try it yourself
@@ -366,6 +375,10 @@ export function App({ init }: { init: InitResponse | null }) {
           themeName={themeName}
           onTheme={setThemeName}
           onBoards={() => setSheet('boards')}
+          onDuel={() => {
+            close();
+            setView('duel');
+          }}
           onTonight={() => {
             setView('play');
             close();
